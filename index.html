@@ -123,6 +123,7 @@ dialog p{max-width:none;margin-bottom:18px}
     <div class="row">
       <a class="btn" id="eps">EPS indir</a>
       <a class="btn alt" id="svg">SVG indir</a>
+      <button class="btn alt" id="copy" type="button" aria-live="polite">SVG kopyala</button>
       <button class="btn alt" id="again" type="button">Yeni görsel</button>
     </div>
     <div class="seg" role="radiogroup" aria-label="Çizimin görünümü">
@@ -281,11 +282,26 @@ function heard(m) {
   for (const r of document.getElementsByName('look')) { r.checked = r.value === 'full'; r.onchange = () => { $('drawn').src = r.value === 'full' ? full : line; }; }
   $('drawn').src = full;
   $('eps').href = link(m.eps, 'application/postscript');
-  $('eps').download = name + '.eps';
   $('svg').href = full;
-  $('svg').download = name + '.svg';
+  const files = [['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml']].map(([id, data, type]) => [$(id), new File([data], `${name}.${id}`, { type })]);
+  // an iPhone downloads without a word: its share menu saves or sends in plain sight. Android takes no EPS there and shows its downloads.
+  const shares = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [files[0][1]] });
+  for (const [a, file] of files) {
+    a.download = file.name;
+    a.onclick = shares ? (e) => {
+      e.preventDefault();
+      navigator.share({ files: [file] }).catch((err) => { if (err.name !== 'AbortError') { a.onclick = null; a.click(); } });
+    } : null;
+  }
+  $('copy').textContent = 'SVG kopyala';
+  $('copy').onclick = async () => {      // for browsers inside other apps, which may drop a download without a word
+    const ok = await navigator.clipboard.writeText(m.svg).then(() => true, () => false);
+    $('copy').textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı';
+    setTimeout(() => { $('copy').textContent = 'SVG kopyala'; }, 2500);
+  };
   $('note').textContent = m.faults ? `Dikkat: ${m.faults} yerde çizgi sorunu kaldı. Kesmeden önce kontrol et.` : 'Çizgilerin hepsi kapalı, kesişen çizgi yok. Kesmeden önce yine de çizime bir bak.';
   if (shrunk) $('note').textContent += ' Görsel telefon için küçültüldü. En iyi sonuç için bilgisayardan aç.';
+  if (shares) $('note').textContent += ' İndir\'e basınca açılan menüden Dosyalar\'a Kaydet\'i seç ya da birine gönder.';
   document.title = 'Hazır · Desen';
   show('done');
   scrollTo({ top: 0 });
