@@ -39,6 +39,7 @@ a{color:inherit}
 .btn.alt{background:var(--deep);color:#fff;box-shadow:inset 0 0 0 2px #ffffff80}
 .btn.alt:hover{background:#0d5141}
 .btn.alt:active{box-shadow:inset 0 0 0 2px #fff}
+#hint{margin:0}
 #phone{display:none;border-top:1px solid #ffffff59;padding-top:14px;font-size:17px;margin:0}
 .hide{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 :focus-visible,.btn:focus-within{outline:3px solid #fff;outline-offset:3px}
@@ -83,6 +84,7 @@ dialog p{max-width:none;margin-bottom:18px}
   .btn{flex:1 1 auto;justify-content:center}
   #wait{margin-bottom:64px}
   #phone{display:block}
+  #hint{display:none}
   footer{justify-content:center}
   footer nav{flex-wrap:nowrap;justify-content:space-between;gap:8px;width:100%}
   footer nav a{flex-direction:column;gap:8px;font-size:19px}
@@ -104,6 +106,7 @@ dialog p{max-width:none;margin-bottom:18px}
       <label class="btn"><input class="hide" id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff">Görsel seç</label>
       <button class="btn alt" id="sample" type="button">Örnek desenle dene</button>
     </div>
+    <p id="hint">Ya da görseli buraya sürükle bırak veya yapıştır.</p>
     <p id="phone">Telefonda ince ayrıntılar biraz azalır. En iyi sonuç için bilgisayardan aç.</p>
   </section>
 
@@ -176,6 +179,7 @@ const $ = (id) => document.getElementById(id);
 const FAULTS = {
   load: 'Program yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.',
   convert: 'Bu görsel çevrilemedi. JPG ya da PNG olarak kaydedip yeniden dene.',
+  none: 'Görsel bulunamadı. Görselin kendisini kopyala ya da dosyasını seç.',
   empty: 'Bu görselde çizim bulunamadı. Daha net bir görsel dene.',
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -376,9 +380,16 @@ $('sample').onclick = () => {                             // the pattern above a
 };
 $('law').onclick = () => $('kvkk').showModal();
 $('again').onclick = () => show('pick');
+function take(files) {                                    // dropped or pasted
+  if (busy) return;
+  const f = [...files].find((x) => x.type.startsWith('image/')) ?? files[0];
+  if (f) convert(f.name === 'image.png' ? new File([f], 'desen.png', { type: f.type }) : f);      // the name browsers give a copied picture
+  else if (!$('pick').hidden) show('pick', 'none');        // a finished drawing is not thrown away for this
+}
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.toggle('over', !busy); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
-addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); convert(e.dataTransfer.files[0]); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); take(e.dataTransfer.files); });
+addEventListener('paste', (e) => { e.preventDefault(); take(e.clipboardData.files); });
 addEventListener('beforeunload', (e) => { if (busy) e.preventDefault(); });
 </script>
 </body>
