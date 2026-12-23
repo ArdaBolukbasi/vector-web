@@ -3,7 +3,7 @@ import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyod
 import createPotrace from './potrace/potrace.mjs';
 
 const say = (m) => postMessage(m);
-let potrace = null;
+let potrace = null, convert = null;
 const ready = (async () => {
   const py = await loadPyodide();
   await py.loadPackage(['numpy', 'opencv-python', 'pillow', 'scikit-image', 'scipy', 'shapely'], { messageCallback: () => {} });
@@ -13,20 +13,17 @@ const ready = (async () => {
       return potrace.callMain([...args, '-o', '/out.svg', '/in.bmp']) === 0 ? potrace.FS.readFile('/out.svg') : null;
     },
   });
+  const engine = await fetch('engine.zip');
+  if (!engine.ok) throw Error('engine.zip ' + engine.status);
+  py.unpackArchive(await engine.arrayBuffer(), 'zip', { extractDir: '/engine' });
+  convert = py.runPython("import sys; sys.path.insert(0, '/engine'); import baslat; baslat.cevir");
   return py;
 })();
-ready.catch(() => say({ error: 'load' }));
+ready.then(() => say({ ready: true }), (e) => { console.error(e); say({ error: 'load' }); });
 
-let convert = null;
 onmessage = async ({ data }) => {
   try {
     const py = await ready;
-    if (data.engine) {
-      py.unpackArchive(data.engine, 'zip', { extractDir: '/engine' });
-      convert = py.runPython("import sys; sys.path.insert(0, '/engine'); import baslat; baslat.cevir");
-      say({ ready: true });
-      return;
-    }
     potrace = await createPotrace();                         // a fresh one each time: it is a program that runs once
     py.FS.writeFile('/in.img', new Uint8Array(data.image));
     const out = convert('/in.img', (part) => say({ part }));
@@ -35,6 +32,6 @@ onmessage = async ({ data }) => {
     say({ eps, svg, objects, faults });
   } catch (e) {
     console.error(e);
-    say({ error: convert ? 'convert' : 'load' });
+    say({ error: 'convert' });
   }
 };
