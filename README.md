@@ -61,6 +61,7 @@ This is the live site, published with GitHub Pages.
 | --- | --- |
 | `index.html` | The whole page |
 | `worker.js` | Starts Python in the browser and runs the engine |
+| `izin.js` | Asks before Google Analytics counts a visit |
 | `engine.zip` | The pattern engine, Python source |
 | `potrace/` | Potrace 1.16 for WebAssembly, with its GPL licence, source and build script |
 
