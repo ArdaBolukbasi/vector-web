@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Ücretsiz vektör dönüştürücü: PNG, JPG'den EPS, SVG | Vector</title>
 <meta name="description" content="Ücretsiz vektör dönüştürücü. PNG, JPG ya da ekran görüntüsünü vektöre çevir, kesime hazır EPS ve SVG indir. Üyelik yok, görselin cihazından çıkmaz.">
 <meta name="google-site-verification" content="1PHJhKQEE6o1mOQVxmdcryakaPJaRLkEj8AB9gaH4XQ">
@@ -27,8 +28,9 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.2.8/files/barlow-latin-ext-500-normal.woff2);unicode-range:U+0100-02BA}
 @font-face{font-family:Cond;font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.8/files/barlow-condensed-latin-600-normal.woff2)}
 @font-face{font-family:Cond;font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.8/files/barlow-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-02BA}
-/* only: a phone browser that darkens pages by itself leaves the colours alone */
-:root{color-scheme:only light;--mat:#0f5a49;--deep:#0a4437;--pale:#e9f3ec;--blade:#ffd21e;--ink:#14110d;--paper:#fff;--u:24px}
+/* the design is the same in light and dark: saying so keeps the Google app and others from recolouring it */
+:root{color-scheme:light dark;--mat:#0f5a49;--deep:#0a4437;--pale:#e9f3ec;--blade:#ffd21e;--ink:#14110d;--paper:#fff;--u:24px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;color:var(--pale);font:500 19px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;background:
