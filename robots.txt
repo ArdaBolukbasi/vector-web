@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vector.ardabolukbasi.com/sitemap.xml
