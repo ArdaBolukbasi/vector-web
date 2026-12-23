@@ -123,7 +123,7 @@ dialog p{max-width:none;margin-bottom:18px}
     <div class="row">
       <a class="btn" id="eps">EPS indir</a>
       <a class="btn alt" id="svg">SVG indir</a>
-      <button class="btn alt" id="copy" type="button" aria-live="polite">SVG kopyala</button>
+      <button class="btn alt" id="copy" type="button" aria-live="polite">EPS kopyala</button>
       <button class="btn alt" id="again" type="button">Yeni görsel</button>
     </div>
     <div class="seg" role="radiogroup" aria-label="Çizimin görünümü">
@@ -293,11 +293,11 @@ function heard(m) {
       navigator.share({ files: [file] }).catch((err) => { if (err.name !== 'AbortError') { a.onclick = null; a.click(); } });
     } : null;
   }
-  $('copy').textContent = 'SVG kopyala';
+  $('copy').textContent = 'EPS kopyala';
   $('copy').onclick = async () => {      // for browsers inside other apps, which may drop a download without a word
-    const ok = await navigator.clipboard.writeText(m.svg).then(() => true, () => false);
+    const ok = await navigator.clipboard.writeText(m.eps).then(() => true, () => false);
     $('copy').textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı';
-    setTimeout(() => { $('copy').textContent = 'SVG kopyala'; }, 2500);
+    setTimeout(() => { $('copy').textContent = 'EPS kopyala'; }, 2500);
   };
   $('note').textContent = m.faults ? `Dikkat: ${m.faults} yerde çizgi sorunu kaldı. Kesmeden önce kontrol et.` : 'Çizgilerin hepsi kapalı, kesişen çizgi yok. Kesmeden önce yine de çizime bir bak.';
   if (shrunk) $('note').textContent += ' Görsel telefon için küçültüldü. En iyi sonuç için bilgisayardan aç.';
