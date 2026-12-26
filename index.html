@@ -204,6 +204,7 @@ Göndermeden önce çizimi aslıyla karşılaştır. Eksik ya da fazla motif, bo
     <h1>Çizimin hazır.</h1>
     <p id="note"></p>
     <div class="row">
+      <button class="btn" id="share" type="button" hidden>EPS paylaş</button>
       <a class="btn" id="eps">EPS indir</a>
       <a class="btn alt" id="svg">SVG indir</a>
       <button class="btn alt" id="again" type="button">Yeni görsel</button>
@@ -371,18 +372,27 @@ function heard(m) {
   $('eps').href = link(m.eps, 'application/postscript');
   $('svg').href = full;
   const files = [['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml']].map(([id, data, type]) => [$(id), new File([data], `${name}.${id}`, { type })]);
-  // an iPhone downloads without a word: its share menu saves or sends in plain sight. Android takes no EPS there and shows its downloads.
   const shares = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [files[0][1]] });
+  const quiet = shares && !/Android/.test(navigator.userAgent);      // an iPhone downloads without a word: its share menu saves in plain sight
+  const give = (a, file) => navigator.share({ files: [file] }).catch((err) => {
+    if (['AbortError', 'InvalidStateError'].includes(err.name)) return;                       // closed by the visitor, or open already
+    a.onclick = null;                                                                         // Android's share menu takes no EPS
+    a.click();
+    $('share').hidden = true;
+    $('eps').classList.remove('alt');
+    $('note').textContent = 'Bu telefonun paylaşma menüsü bu dosyayı almıyor, dosya İndirilenler\'e indi. WhatsApp\'tan göndermek için sohbette ataşa bas, Belge\'yi seç.';
+  });
   for (const [a, file] of files) {
     a.download = file.name;
-    a.onclick = shares ? (e) => {
-      e.preventDefault();
-      navigator.share({ files: [file] }).catch((err) => { if (err.name !== 'AbortError') { a.onclick = null; a.click(); } });
-    } : null;
+    a.onclick = quiet ? (e) => { e.preventDefault(); give(a, file); } : null;
   }
+  $('share').hidden = !shares;
+  $('share').onclick = () => give(...files[0]);
+  $('eps').classList.toggle('alt', !!shares);
   $('note').textContent = m.faults ? `Dikkat: ${m.faults} yerde çizgi sorunu kaldı. Kesmeden önce kontrol et.` : 'Çizgilerin hepsi kapalı, kesişen çizgi yok. Kesmeden önce yine de çizime bir bak.';
   if (shrunk) $('note').textContent += phone.matches ? ' Görsel telefon için küçültüldü. En iyi sonuç için bilgisayardan aç.' : ' Görsel çok büyüktü, küçültülerek işlendi.';
-  if (shares) $('note').textContent += ' İndir\'e basınca açılan menüden Dosyalar\'a Kaydet\'i seç ya da birine gönder.';
+  if (shares) $('note').textContent += ' WhatsApp\'tan göndermek için EPS paylaş\'a bas.';
+  if (quiet) $('note').textContent += ' Kaydetmek için İndir\'e basıp Dosyalar\'a Kaydet\'i seç.';
   document.title = 'Hazır · ' + site;
   show('done');
   scrollTo({ top: 0 });
