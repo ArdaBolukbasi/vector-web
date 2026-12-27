@@ -136,7 +136,7 @@ dialog li svg{vertical-align:-4px}
 <main>
 <div>
   <button class="btn alt mini" id="home" type="button" hidden>← Ana ekran</button>
-  <p class="brand"><img src="icon.svg" alt="" width="46" height="46">Vector<button class="btn alt mini" id="install" type="button" hidden>Uygulamayı yükle</button></p>
+  <p class="brand"><img src="icon.svg" alt="" width="46" height="46">Vector<button class="btn alt mini" id="install" type="button" hidden>Uygulama ekle</button></p>
   <p role="alert" id="fault"></p>
 
   <section id="pick">
@@ -266,9 +266,25 @@ Göndermeden önce çizimi aslıyla karşılaştır. Eksik ya da fazla motif, bo
   <form method="dialog"><button class="btn">Kapat</button></form>
 </dialog>
 
+<dialog id="sent" aria-labelledby="senth">
+  <h2 id="senth">Dosyan telefonuna indi</h2>
+  <p>Bu tarayıcı, paylaşma menüsüne EPS koymuyor. WhatsApp'tan şöyle gönder:</p>
+  <ol>
+    <li>Göndereceğin sohbeti aç.</li>
+    <li>Ataş ya da + simgesine bas, Belge'yi seç.</li>
+    <li><b id="which"></b> dosyasına dokun.</li>
+  </ol>
+  <form method="dialog"><button class="btn">Tamam</button></form>
+</dialog>
+
 <dialog id="how" aria-labelledby="howh">
   <h2 id="howh">Vector'ü ana ekranına ekle</h2>
-  <ol>
+  <ol id="droid" hidden>
+    <li>Tarayıcının menüsüne bas (⋮&nbsp;ya&nbsp;da&nbsp;☰).</li>
+    <li>Uygulamayı yükle ya da Ana ekrana ekle'yi seç. Görmüyorsan siteyi Chrome'da aç.</li>
+    <li>Yükle'ye bas. Vector simgesi telefonuna gelir, dokununca uygulama gibi açılır.</li>
+  </ol>
+  <ol id="ios">
     <li>Safari'de Paylaş'a <svg viewBox="0 0 20 24" width="20" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9H2v13h16V9h-4M10 15V2M5.5 6 10 1.5 14.5 6"/></svg> bas. Görmüyorsan önce ⋯ düğmesine bas.</li>
     <li>Ana Ekrana Ekle'yi seç. Görmüyorsan önce Daha Fazla'ya bas.</li>
     <li>Ekle'ye bas. Vector simgesi ana ekranına gelir, dokununca uygulama gibi açılır.</li>
@@ -287,6 +303,7 @@ const FAULTS = {
 };
 const home = document.title, site = 'Vector';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const app = window.vectorApp, android = /Android/.test(navigator.userAgent);        // android/: its share menu takes an EPS, the browsers' one does not
 
 // ---- the pattern on the sheet: twelve-fold, drawn here, black pieces with gaps between them
 const put = (d, r, deg) => {           // local x across, y outward, r from the middle
@@ -387,27 +404,30 @@ function heard(m) {
   $('drawn').src = full;
   $('eps').href = link(m.eps, 'application/postscript');
   $('svg').href = full;
-  const [eps, svg, pdf] = [['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml'], ['pdf', m.pdf, 'application/pdf']]
+  const [eps, svg] = [['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml']]
     .map(([ext, data, type]) => new File([data], `${name}.${ext}`, { type }));
-  const android = /Android/.test(navigator.userAgent), sent = android ? pdf : eps;      // its browsers give the share menu no EPS
-  const shares = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [sent] });
-  const quiet = shares && !android;                        // an iPhone downloads without a word: its share menu saves in plain sight
-  const give = (file) => navigator.share({ files: [file] }).catch((err) => {
-    if (['AbortError', 'InvalidStateError'].includes(err.name)) return;                       // closed by the visitor, or open already
+  const shares = matchMedia('(pointer: coarse)').matches && (android || navigator.canShare?.({ files: [eps] }));
+  const byHand = (file) => {
     Object.assign(document.createElement('a'), { href: link(file, file.type), download: file.name }).click();
-    $('note').textContent = 'Paylaşma menüsü açılmadı, dosya İndirilenler\'e indi. WhatsApp\'tan göndermek için sohbette ataşa bas, Belge\'yi seç.';
+    $('which').textContent = file.name;
+    $('sent').showModal();
+  };
+  const menu = (file) => navigator.share({ files: [file] }).catch((err) => {
+    if (!['AbortError', 'InvalidStateError'].includes(err.name)) byHand(file);                // not closed by the visitor, nor open already
   });
+  const native = (share) => async (file) => app.give(file.name, file.type, await file.text(), share);
+  const quiet = shares && !android;                        // an iPhone downloads without a word: its share menu saves in plain sight
+  const keep = app ? native(false) : quiet ? menu : null;
   for (const [id, file] of [['eps', eps], ['svg', svg]]) {
     $(id).download = file.name;
-    $(id).onclick = quiet ? (e) => { e.preventDefault(); give(file); } : null;
+    $(id).onclick = keep && ((e) => { e.preventDefault(); keep(file); });
   }
   $('share').hidden = !shares;
-  $('share').textContent = android ? 'PDF paylaş' : 'EPS paylaş';
-  $('share').onclick = () => give(sent);
+  $('share').onclick = () => (app ? native(true) : android ? byHand : menu)(eps);
   $('eps').classList.toggle('alt', !!shares);
   $('note').textContent = m.faults ? `Dikkat: ${m.faults} yerde çizgi sorunu kaldı. Kesmeden önce kontrol et.` : 'Çizgilerin hepsi kapalı, kesişen çizgi yok. Kesmeden önce yine de çizime bir bak.';
   if (shrunk) $('note').textContent += phone.matches ? ' Görsel telefon için küçültüldü. En iyi sonuç için bilgisayardan aç.' : ' Görsel çok büyüktü, küçültülerek işlendi.';
-  if (shares) $('note').textContent += android ? ' WhatsApp\'tan göndermek için PDF paylaş\'a bas, aynı çizgileri taşır. EPS gerekiyorsa indir, sohbette ataştan Belge\'yi seç.' : ' WhatsApp\'tan göndermek için EPS paylaş\'a bas.';
+  if (shares) $('note').textContent += ' WhatsApp\'tan göndermek için EPS paylaş\'a bas.';
   if (quiet) $('note').textContent += ' Kaydetmek için İndir\'e basıp Dosyalar\'a Kaydet\'i seç.';
   document.title = 'Hazır · ' + site;
   show('done');
@@ -436,7 +456,8 @@ async function fit(file) {
 
 async function send() {
   $('stage').textContent = 'Başlıyor';
-  worker.postMessage({ image: await (await fit(image)).arrayBuffer() });
+  const data = await fit(image).then((f) => f.arrayBuffer()).catch(() => null);
+  if (data) worker.postMessage({ image: data }); else heard({ error: 'convert' });       // the phone let go of the picture
 }
 
 // The knife goes round the photo. The engine tells five steps; between two of them it only creeps on.
@@ -523,12 +544,15 @@ addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.re
 addEventListener('paste', (e) => { e.preventDefault(); take(e.clipboardData.files); });
 addEventListener('beforeunload', (e) => { if (busy) e.preventDefault(); });
 
-// ---- the site as an app: Chrome offers it by itself, an iPhone's owner has to be shown the way
+// ---- the site as an app: Chrome has a window for it, elsewhere the visitor has to be shown the way
 let offer = null;
-if (navigator.standalone === false) $('install').hidden = false;      // only an iPhone or iPad knows this word
+$('droid').hidden = !android;
+$('ios').hidden = android;
+$('install').hidden = !(android ? !app && !matchMedia('(display-mode: standalone)').matches : navigator.standalone === false);     // only an iPhone or iPad knows this word
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; $('install').hidden = false; });
 addEventListener('appinstalled', () => { $('install').hidden = true; });
 $('install').onclick = () => (offer ? offer.prompt() : $('how').showModal());
+if (app) navigator.serviceWorker.register('sw.js');
 </script>
 <script type="module" src="izin.js"></script>
 </body>
