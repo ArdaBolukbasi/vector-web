@@ -9,7 +9,7 @@
 
 ## What it does
 
-Vinyl and stencil cutters need closed, smooth outlines. The patterns people actually have are low-resolution photos and screenshots. Vector repairs the pattern, redraws its edges and returns an EPS or SVG file for cutting and design software.
+Vinyl and stencil cutters need closed, smooth outlines. The patterns people actually have are low-resolution photos and screenshots. Vector repairs the pattern, redraws its edges and returns an EPS, SCV (CASmate) or SVG file for cutting and design software.
 
 Free, no account, no upload: the picture never leaves the visitor's device.
 

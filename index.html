@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Ücretsiz vektör dönüştürücü: PNG, JPG'den EPS, SVG | Vector</title>
-<meta name="description" content="Ücretsiz vektör dönüştürücü. PNG, JPG ya da ekran görüntüsünü vektöre çevir, kesime hazır EPS ve SVG indir. Üyelik yok, görselin cihazından çıkmaz.">
+<meta name="description" content="Ücretsiz vektör dönüştürücü. PNG, JPG ya da ekran görüntüsünü vektöre çevir, kesime hazır EPS, SCV ve SVG indir. Üyelik yok, görselin cihazından çıkmaz.">
 <meta name="google-site-verification" content="1PHJhKQEE6o1mOQVxmdcryakaPJaRLkEj8AB9gaH4XQ">
 <link rel="canonical" href="https://vector.ardabolukbasi.com/">
 <meta property="og:type" content="website">
@@ -13,12 +13,12 @@
 <meta property="og:site_name" content="Vector">
 <meta property="og:url" content="https://vector.ardabolukbasi.com/">
 <meta property="og:title" content="Ücretsiz vektör dönüştürücü: PNG ve JPG'yi vektöre çevir">
-<meta property="og:description" content="Bulanık desen girer, kesime hazır EPS ve SVG çıkar. Ücretsiz, üyelik yok.">
+<meta property="og:description" content="Bulanık desen girer, kesime hazır EPS, SCV ve SVG çıkar. Ücretsiz, üyelik yok.">
 <meta property="og:image" content="https://vector.ardabolukbasi.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vector","alternateName":"Vector vektör dönüştürücü","url":"https://vector.ardabolukbasi.com/","description":"Ücretsiz vektör dönüştürücü. PNG, JPG ya da ekran görüntüsünü vektöre çevir, kesime hazır EPS ve SVG indir. Üyelik yok, görselin cihazından çıkmaz.","applicationCategory":"DesignApplication","operatingSystem":"Tarayıcı","inLanguage":"tr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"image":"https://vector.ardabolukbasi.com/og.png","author":{"@type":"Person","name":"Arda Bölükbaşı","url":"https://ardabolukbasi.com"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vector","alternateName":"Vector vektör dönüştürücü","url":"https://vector.ardabolukbasi.com/","description":"Ücretsiz vektör dönüştürücü. PNG, JPG ya da ekran görüntüsünü vektöre çevir, kesime hazır EPS, SCV ve SVG indir. Üyelik yok, görselin cihazından çıkmaz.","applicationCategory":"DesignApplication","operatingSystem":"Tarayıcı","inLanguage":"tr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"image":"https://vector.ardabolukbasi.com/og.png","author":{"@type":"Person","name":"Arda Bölükbaşı","url":"https://ardabolukbasi.com"}}</script>
 <meta name="theme-color" content="#0f5a49">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
@@ -51,13 +51,19 @@ p{margin:0 0 24px;max-width:46ch;text-wrap:pretty}
 a{color:inherit}
 .brand{display:flex;align-items:center;gap:10px;font:600 32px/1 Cond,sans-serif;color:var(--blade);margin:0 0 24px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
-.btn{display:inline-flex;align-items:center;min-height:60px;padding:8px 28px;border:0;border-radius:6px;font:600 25px/1.1 Cond,sans-serif;text-decoration:none;cursor:pointer;background:var(--blade);color:var(--ink);box-shadow:0 4px 0 #b88f00;transition:transform .1s,box-shadow .1s}
+.btn{display:inline-flex;align-items:center;min-height:60px;padding:8px 28px;border:0;border-radius:6px;font:600 25px/1.1 Cond,sans-serif;text-decoration:none;cursor:pointer;background:var(--blade);color:var(--ink);box-shadow:0 4px 0 var(--edge,#b88f00);transition:transform .1s,box-shadow .1s}
 .btn:hover{background:#ffdf55}
-.btn:active{transform:translateY(4px);box-shadow:0 0 0 #b88f00}
+.btn:active{transform:translateY(4px);box-shadow:none}
 .btn.alt{background:var(--deep);color:#fff;box-shadow:inset 0 0 0 2px #ffffff80}
 .btn.alt:hover{background:#0d5141}
 .btn.alt:active{box-shadow:inset 0 0 0 2px #fff}
 .btn.mini{min-height:46px;padding:6px 18px;font-size:21px}
+.btn.gray{background:#c9cfcc;--edge:#87908c}
+.btn.gray:hover{background:#dce0de}
+.btn.send{background:#2ed573;--edge:#148a45}
+.btn.send:hover{background:#52e08d}
+#save{display:grid;grid-template-columns:1fr 1fr;width:max-content;max-width:100%}
+#save .btn{justify-content:center}
 #law{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 #home{flex:none;margin-bottom:22px}
 #install{flex:none;margin-left:auto}
@@ -120,6 +126,8 @@ dialog li svg{vertical-align:-4px}
   #wait{margin-bottom:64px}
   #phone{display:inline}
   #sample{min-height:48px;font-size:21px}
+  #save{width:auto}
+  #save .btn{padding-inline:8px}
   #hint{display:none}
   #tip{gap:16px;margin-top:4px}
   #who{width:58px}
@@ -208,11 +216,13 @@ Göndermeden önce çizimi aslıyla karşılaştır. Eksik ya da fazla motif, bo
   <section id="done" hidden>
     <h1>Çizimin hazır.</h1>
     <p id="note"></p>
-    <div class="row">
-      <button class="btn" id="share" type="button" hidden>EPS paylaş</button>
+    <div class="row" id="save">
+      <a class="btn" id="scv">SCV indir</a>
       <a class="btn" id="eps">EPS indir</a>
-      <a class="btn alt" id="svg">SVG indir</a>
-      <button class="btn alt" id="again" type="button">Yeni görsel</button>
+      <button class="btn send" id="sendscv" type="button">SCV paylaş</button>
+      <button class="btn send" id="sendeps" type="button">EPS paylaş</button>
+      <a class="btn gray" id="svg">SVG indir</a>
+      <button class="btn gray" id="again" type="button">Yeni görsel</button>
     </div>
     <div class="seg" role="radiogroup" aria-label="Çizimin görünümü">
       <label><input class="hide" type="radio" name="look" value="full" checked><span>Dolu</span></label>
@@ -268,7 +278,7 @@ Göndermeden önce çizimi aslıyla karşılaştır. Eksik ya da fazla motif, bo
 
 <dialog id="sent" aria-labelledby="senth">
   <h2 id="senth">Dosyan telefonuna indi</h2>
-  <p>Bu tarayıcı, paylaşma menüsüne EPS koymuyor. WhatsApp'tan şöyle gönder:</p>
+  <p>Bu tarayıcı, paylaşma menüsüne çizim dosyası koymuyor. WhatsApp'tan şöyle gönder:</p>
   <ol>
     <li>Göndereceğin sohbeti aç.</li>
     <li>Ataş ya da + simgesine bas, Belge'yi seç.</li>
@@ -303,7 +313,7 @@ const FAULTS = {
 };
 const home = document.title, site = 'Vector';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const app = window.vectorApp, android = /Android/.test(navigator.userAgent);        // android/: its share menu takes an EPS, the browsers' one does not
+const app = window.vectorApp, android = /Android/.test(navigator.userAgent);        // android/: its share menu takes a drawing, the browsers' one does not
 
 // ---- the pattern on the sheet: twelve-fold, drawn here, black pieces with gaps between them
 const put = (d, r, deg) => {           // local x across, y outward, r from the middle
@@ -402,11 +412,9 @@ function heard(m) {
   const line = link(m.svg.replace(/<g /, '<style>path{fill:none!important;stroke:#14110d!important;stroke-width:1px!important;vector-effect:non-scaling-stroke}</style><g '), 'image/svg+xml');
   for (const r of document.getElementsByName('look')) { r.checked = r.value === 'full'; r.onchange = () => { $('drawn').src = r.value === 'full' ? full : line; }; }
   $('drawn').src = full;
-  $('eps').href = link(m.eps, 'application/postscript');
-  $('svg').href = full;
-  const [eps, svg] = [['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml']]
-    .map(([ext, data, type]) => new File([data], `${name}.${ext}`, { type }));
-  const shares = matchMedia('(pointer: coarse)').matches && (android || navigator.canShare?.({ files: [eps] }));
+  const files = Object.fromEntries([['scv', m.scv, 'application/octet-stream'], ['eps', m.eps, 'application/postscript'], ['svg', m.svg, 'image/svg+xml']]
+    .map(([ext, data, type]) => [ext, new File([data ?? ''], `${name}.${ext}`, { type })]));
+  const shares = matchMedia('(pointer: coarse)').matches && (android || navigator.canShare?.({ files: [files.eps] }));
   const byHand = (file) => {
     Object.assign(document.createElement('a'), { href: link(file, file.type), download: file.name }).click();
     $('which').textContent = file.name;
@@ -415,19 +423,27 @@ function heard(m) {
   const menu = (file) => navigator.share({ files: [file] }).catch((err) => {
     if (!['AbortError', 'InvalidStateError'].includes(err.name)) byHand(file);                // not closed by the visitor, nor open already
   });
-  const native = (share) => async (file) => app.give(file.name, file.type, await file.text(), share);
+  const native = (share) => async (file) => {
+    if (file !== files.scv) return app.give(file.name, file.type, await file.text(), share);
+    const r = new FileReader();                            // no text: it goes over as base64
+    r.onload = () => app.giveBytes(file.name, file.type, r.result.split(',')[1], share);
+    r.readAsDataURL(file);
+  };
   const quiet = shares && !android;                        // an iPhone downloads without a word: its share menu saves in plain sight
-  const keep = app ? native(false) : quiet ? menu : null;
-  for (const [id, file] of [['eps', eps], ['svg', svg]]) {
+  const keep = app ? native(false) : quiet ? menu : null, give = app ? native(true) : android ? byHand : menu;
+  for (const [id, file] of Object.entries(files)) {
+    const none = id === 'scv' && (!m.scv || (app && !app.giveBytes));     // too big for one SCV, or the app is an old one
+    $(id).href = link(file, file.type);
     $(id).download = file.name;
     $(id).onclick = keep && ((e) => { e.preventDefault(); keep(file); });
+    $(id).hidden = none;
+    if (id === 'svg') continue;
+    $('send' + id).hidden = none || !shares;
+    $('send' + id).onclick = () => give(file);
   }
-  $('share').hidden = !shares;
-  $('share').onclick = () => (app ? native(true) : android ? byHand : menu)(eps);
-  $('eps').classList.toggle('alt', !!shares);
   $('note').textContent = m.faults ? `Dikkat: ${m.faults} yerde çizgi sorunu kaldı. Kesmeden önce kontrol et.` : 'Çizgilerin hepsi kapalı, kesişen çizgi yok. Kesmeden önce yine de çizime bir bak.';
   if (shrunk) $('note').textContent += phone.matches ? ' Görsel telefon için küçültüldü. En iyi sonuç için bilgisayardan aç.' : ' Görsel çok büyüktü, küçültülerek işlendi.';
-  if (shares) $('note').textContent += ' WhatsApp\'tan göndermek için EPS paylaş\'a bas.';
+  if (shares) $('note').textContent += ' WhatsApp\'tan göndermek için yeşil tuşlara bas.';
   if (quiet) $('note').textContent += ' Kaydetmek için İndir\'e basıp Dosyalar\'a Kaydet\'i seç.';
   document.title = 'Hazır · ' + site;
   show('done');
