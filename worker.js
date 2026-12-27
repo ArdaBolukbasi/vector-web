@@ -27,9 +27,9 @@ onmessage = async ({ data }) => {
     potrace = await createPotrace();                         // a fresh one each time: it is a program that runs once
     py.FS.writeFile('/in.img', new Uint8Array(data.image));
     const out = convert('/in.img', (part) => say({ part }));
-    const [eps, svg, objects, faults] = out.toJs();
+    const [eps, svg, pdf, objects, faults] = out.toJs();
     out.destroy();
-    say({ eps, svg, objects, faults });
+    say({ eps, svg, pdf, objects, faults });
   } catch (e) {
     console.error(e);
     say({ error: 'convert' });
