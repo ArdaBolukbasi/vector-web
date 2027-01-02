@@ -265,7 +265,7 @@ Göndermeden önce çizimi aslıyla karşılaştır. Eksik ya da fazla motif, bo
   <h3>Toplamadıklarımız</h3>
   <p>Üyelik, form ve reklam yok.</p>
   <h3>Çerezler ve ziyaret sayımı</h3>
-  <p>Google Analytics yalnız "Tümünü kabul et" dersen çalışır. Açılan sayfayı, siteye nereden geldiğini, cihaz ve tarayıcı türünü, yaklaşık konumunu Google'a bildirir ve cihazına <b>_ga</b> ile başlayan çerezler koyar. Çerezler en çok 2 yıl durur. Görselin ve çizimin buna dahil değildir. Google'ın sunucuları yurt dışında olabilir. Bu işleme açık rızana dayanır (KVKK m. 5/1). Ayrıntı: <a href="https://policies.google.com/privacy?hl=tr">Google</a>. "Yalnız gerekli" dersen tarayıcında yalnız bu tercihin saklanır.</p>
+  <p>Google Analytics yalnız "Tümünü kabul et" dersen çalışır. Açılan sayfayı, siteye nereden geldiğini, cihaz ve tarayıcı türünü, yaklaşık konumunu Google'a bildirir ve cihazına <b>_ga</b> ile başlayan çerezler koyar. Çerezler en çok 2 yıl durur. Görselin ve çizimin buna dahil değildir. Google'ın sunucuları yurt dışında olabilir. Bu işleme açık rızana dayanır (KVKK m. 5/1). Ayrıntı: <a href="https://policies.google.com/privacy?hl=tr">Google</a>. "Yalnız gerekli" dersen tarayıcında yalnız bu tercihin ve telefonunun büyük görseli kaldırıp kaldıramadığı saklanır.</p>
   <p><button class="btn alt mini" id="ask" type="button">Çerez tercihimi değiştir</button></p>
   <h3>Bağlantı bilgin</h3>
   <p>Sayfa GitHub Pages üzerinde durur, program dosyaları ve yazı tipleri jsDelivr üzerinden iner. Bu iki hizmet, sayfayı sana ulaştırmak ve güvenliği sağlamak için IP adresini ve tarayıcı bilgini işler. Sunucuları yurt dışında olabilir. Bu işleme, sayfanın güvenli çalışmasındaki meşru menfaate dayanır (KVKK m. 5/2&#8209;f). Ayrıntı: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net">jsDelivr</a>.</p>
@@ -391,7 +391,7 @@ let worker, ready, shrunk = false, busy = false, image = null, urls = [], timer;
 
 function start() {
   ready = false;
-  worker = new Worker('worker.js', { type: 'module' });
+  worker = new Worker('worker.js?e5c34853', { type: 'module' });
   worker.onmessage = ({ data }) => heard(data);
   worker.onerror = () => heard({ error: ready ? 'convert' : 'load' });
 }
@@ -403,7 +403,9 @@ function heard(m) {
   if (m.part) { reach(m.part); $('stage').textContent = m.part < .2 ? 'Desen inceleniyor ve onarılıyor' : 'Çizgiler düzeltiliyor'; return; }
   if (m.error) { worker.terminate(); worker = null; }     // the next image starts a new one
   if (!busy) return;
+  if (m.error === 'convert' && size > 1200 && phone.matches) { small = true; start(); return; }      // too much for this phone: once more, smaller
   busy = false;
+  watch();
   clearInterval(timer);
   document.title = site;
   if (m.error || !m.objects) { show('pick', m.error || 'empty'); return; }
@@ -452,17 +454,28 @@ function heard(m) {
 }
 
 // A phone's browser is closed by the system at about 1 GB, and no browser gives the engine more than 4 GB.
-// The hardest design took 2.5 GB at 2000 x 2000 px, 0.5 GB at 1000 x 1000 px.
+// The hardest design takes 0.8 GB at 1600 x 1600 px. A phone that closes the page in the middle of a drawing gets 1200 px from then on.
 const phone = matchMedia('(pointer: coarse), (max-width: 820px)');
+const memo = (v) => { try { return v === undefined ? localStorage.getItem('telefon') : localStorage.setItem('telefon', v); } catch { return null; } };      // storage can be shut off
+let small = !!memo(), size = 0, scale = 1;       // scale: what is left for the engine to shrink
+if (small) memo('kucuk');
+const watch = () => { if (!small && phone.matches) memo(busy && size > 1200 && !document.hidden ? 'suruyor' : ''); };       // still there at the next visit: the page was closed by force
+document.addEventListener('visibilitychange', watch);
+addEventListener('pagehide', () => { if (!small) memo(''); });
 async function fit(file) {
   shrunk = false;
   const img = $('before');
   await img.decode().catch(() => {});                     // not a picture: the engine says so
-  const f = phone.matches ? 1200 / Math.max(img.naturalWidth, img.naturalHeight) : Math.sqrt(4e6 / (img.naturalWidth * img.naturalHeight));
+  size = Math.max(img.naturalWidth, img.naturalHeight);
+  const f = phone.matches ? (small ? 1200 : 1600) / size : Math.sqrt(4e6 / (img.naturalWidth * img.naturalHeight));
+  scale = 1;
   if (!(f < 1)) return file;
+  size *= f;
+  const k = Math.min(1, 2 * f);                           // the browser brings it near, the engine does the rest: sharper
+  scale = f / k;
   const c = document.createElement('canvas');
-  c.width = Math.round(img.naturalWidth * f);
-  c.height = Math.round(img.naturalHeight * f);
+  c.width = Math.round(img.naturalWidth * k);
+  c.height = Math.round(img.naturalHeight * k);
   const ctx = c.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, c.width, c.height);
@@ -473,7 +486,8 @@ async function fit(file) {
 async function send() {
   $('stage').textContent = 'Başlıyor';
   const data = await fit(image).then((f) => f.arrayBuffer()).catch(() => null);
-  if (data) worker.postMessage({ image: data }); else heard({ error: 'convert' });       // the phone let go of the picture
+  watch();
+  if (data) worker.postMessage({ image: data, scale }); else heard({ error: 'convert' });       // the phone let go of the picture
 }
 
 // The knife goes round the photo. The engine tells five steps; between two of them it only creeps on.

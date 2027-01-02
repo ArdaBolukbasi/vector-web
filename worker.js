@@ -13,7 +13,7 @@ const ready = (async () => {
       return potrace.callMain([...args, '-o', '/out.svg', '/in.bmp']) === 0 ? potrace.FS.readFile('/out.svg') : null;
     },
   });
-  const engine = await fetch('engine.zip');
+  const engine = await fetch('engine.zip?4bf466c4');
   if (!engine.ok) throw Error('engine.zip ' + engine.status);
   py.unpackArchive(await engine.arrayBuffer(), 'zip', { extractDir: '/engine' });
   convert = py.runPython("import sys; sys.path.insert(0, '/engine'); import baslat; baslat.cevir");
@@ -26,7 +26,7 @@ onmessage = async ({ data }) => {
     const py = await ready;
     potrace = await createPotrace();                         // a fresh one each time: it is a program that runs once
     py.FS.writeFile('/in.img', new Uint8Array(data.image));
-    const out = convert('/in.img', (part) => say({ part }));
+    const out = convert('/in.img', (part) => say({ part }), data.scale ?? 1);      // (a page opened before this version sends none)
     const [eps, svg, scv, objects, faults] = out.toJs();
     out.destroy();
     say({ eps, svg, scv, objects, faults });
